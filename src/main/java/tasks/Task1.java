@@ -2,9 +2,12 @@ package tasks;
 
 import common.Person;
 import common.PersonService;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
+
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 /*
 Задача 1
@@ -21,8 +24,16 @@ public class Task1 {
     this.personService = personService;
   }
 
-  public List<Person> findOrderedPersons(List<Integer> personIds) {
+  public List<Person> findOrderedPersons(List<Integer> personIds) { // Асимптотика O(n)
     Set<Person> persons = personService.findPersons(personIds);
-    return Collections.emptyList();
+    Map<Integer, Person> personMap = persons.stream()
+            .collect(Collectors.toMap(
+                    Person::id,
+                    Function.identity()
+            ));
+    return personIds.stream()
+            .map(personMap::get)
+            .toList();
+
   }
 }
