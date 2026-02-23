@@ -2,10 +2,8 @@ package tasks;
 
 import common.Area;
 import common.Person;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+
+import java.util.*;
 
 /*
 Имеются
@@ -22,17 +20,25 @@ public class Task6 {
                                                   Collection<Area> areas) {
     Set<String> descriptions = new HashSet<>();
 
+    Map<Integer, Area> areaMap = new HashMap<>();
+    for (Area area : areas) {
+      areaMap.put(area.getId(), area);
+    }
+
     for (Person person : persons) {
       Set<Integer> areaIds = personAreaIds.get(person.id());
       if (areaIds == null) {
         continue;
       }
-      areas.forEach(area -> {
-        if (areaIds.contains(area.getId())) {
+
+      for (Integer areaId : areaIds) {
+        Area area = areaMap.get(areaId);
+        if (area != null) {
           descriptions.add(person.firstName() + " - " + area.getName());
         }
-      });
+      }
     }
+
     return descriptions;
   }
 }

@@ -25,8 +25,7 @@ public class Task1 {
   }
 
   public List<Person> findOrderedPersons(List<Integer> personIds) { // Асимптотика O(n)
-    Set<Person> persons = personService.findPersons(personIds);
-    Map<Integer, Person> personMap = persons.stream()
+    Map<Integer, Person> personMap = personService.findPersons(personIds).stream()
             .collect(Collectors.toMap(
                     Person::id,
                     Function.identity()

@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /*
 Из коллекции компаний необходимо получить всевозможные различные названия вакансий
@@ -14,14 +15,10 @@ import java.util.Set;
 public class Task7 {
 
   public static Set<String> vacancyNames(Collection<Company> companies) {
-    Set<String> names = new HashSet<>();
-    for (Company company : companies) {
-      Set<Vacancy> vacancies = company.getVacancies();
-      for (Vacancy vacancy : vacancies) {
-        names.add(vacancy.getTitle());
-      }
-    }
-    return names;
+    return companies.stream()
+            .flatMap(company -> company.getVacancies().stream())
+            .map(Vacancy::getTitle)
+            .collect(Collectors.toSet());
   }
 
 }

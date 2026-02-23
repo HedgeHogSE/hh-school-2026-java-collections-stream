@@ -27,9 +27,6 @@ public class Task9 {
   // Костыль, эластик всегда выдает в топе "фальшивую персону".
   // Конвертируем начиная со второй
   public List<String> getNames(List<Person> persons) {
-    if (persons.isEmpty()) { // была проверка на null, idea предложила заменить на isEmpty, посчитал верным
-      return Collections.emptyList();
-    }
     return persons.stream()
             .skip(1) // изменение входного параметра показалось мне лишним, учитывая, что есть skip
             .map(Person::firstName)
@@ -44,9 +41,9 @@ public class Task9 {
 
   // Тут фронтовая логика, делаем за них работу - склеиваем ФИО
   public String convertPersonToString(Person person) {
-    List<String> fullName = Stream.of(person.secondName(), person.firstName(), person.middleName()) // изменил 2ой secondName на middleName, а также в целом изменил реализацию из-за того, что могут возникнуть лишние пробелы
-            .filter(s -> !s.isEmpty()).toList();
-    return String.join(" ", fullName);
+    return Stream.of(person.secondName(), person.firstName(), person.middleName()) // изменил 2ой secondName на middleName, а также в целом изменил реализацию из-за того, что могут возникнуть лишние пробелы
+            .filter(s -> s != null && !s.isBlank())
+            .collect(Collectors.joining(" "));
   }
 
   // словарь id персоны -> ее имя
@@ -57,19 +54,15 @@ public class Task9 {
     return persons.stream()
             .collect(Collectors.toMap(
                     Person::id,
-                    this::convertPersonToString
+                    this::convertPersonToString,
+                    (existing, replacement) -> replacement
             ));
   }
 
   // есть ли совпадающие в двух коллекциях персоны?
   public boolean hasSamePersons(Collection<Person> persons1, Collection<Person> persons2) {
     Set<Person> set = new HashSet<>(persons1); // Создаем множество из persons1, избавляясь от дубликатов (хотя это для нас не так важно. O(n)
-    for (Person person : persons2) { // O(m)
-      if (set.contains(person)) { // Так как мы проверяем наличие персоны в сете, сложность будет O(1). Проверяли бы у списка, было бы O(n) и весь алгос был бы O(m * n), а так O(n) + O(m) + O(1), если ничего не путаю.
-        return true;
-      }
-    }
-    return false;
+    return persons2.stream().anyMatch(set::contains);
   }
 
   // Посчитать число четных чисел

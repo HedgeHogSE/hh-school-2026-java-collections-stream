@@ -25,15 +25,20 @@ public class Task8 {
     Set<Integer> personIds = persons.stream()
             .map(Person::id)
             .collect(Collectors.toSet());
+
     Set<Resume> resumes = personService.findResumes(personIds);
 
-    Set<PersonWithResumes> resumesWithResumes = new HashSet<>();
-    for (Person person : persons) {
-      Set<Resume> resumesPerson = resumes.stream()
-              .filter(resume -> resume.personId().equals(person.id()))
-              .collect(Collectors.toSet());
-      resumesWithResumes.add(new PersonWithResumes(person, resumesPerson));
-    }
-    return resumesWithResumes;
+    Map<Integer, Set<Resume>> resumesByPerson = resumes.stream()
+            .collect(Collectors.groupingBy(
+                    Resume::personId,
+                    Collectors.toSet()
+            ));
+
+    return persons.stream()
+            .map(person -> new PersonWithResumes(
+                    person,
+                    resumesByPerson.getOrDefault(person.id(), Collections.emptySet())
+            ))
+            .collect(Collectors.toSet());
   }
 }
